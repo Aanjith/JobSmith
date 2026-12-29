@@ -1,0 +1,57 @@
+# Local demo only: the credentials below are not meant for production.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: jobsmith
+      POSTGRES_PASSWORD: jobsmith
+      POSTGRES_DB: jobsmith
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U jobsmith"]
+      interval: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: jobsmith
+      RABBITMQ_DEFAULT_PASS: jobsmith
+    ports:
+      - "127.0.0.1:15673:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Database=jobsmith;Username=jobsmith;Password=jobsmith
+      Database__MigrateOnStartup: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      target: worker
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Database=jobsmith;Username=jobsmith;Password=jobsmith
+      RabbitMq__Uri: amqp://jobsmith:jobsmith@rabbitmq:5672/
+      Reports__Directory: /tmp/reports
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

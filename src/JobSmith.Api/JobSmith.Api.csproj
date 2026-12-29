@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\JobSmith.Application\JobSmith.Application.csproj" />
+    <ProjectReference Include="..\JobSmith.Infrastructure\JobSmith.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

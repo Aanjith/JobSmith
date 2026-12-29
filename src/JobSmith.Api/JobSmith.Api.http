@@ -1,0 +1,23 @@
+@host = http://localhost:5171
+
+### Submit an email job
+# @name submit
+POST {{host}}/jobs
+Content-Type: application/json
+
+{
+  "type": "send-email",
+  "payload": { "to": "someone@example.com", "subject": "Hello", "body": "Sent by JobSmith" }
+}
+
+### Submit a report job
+POST {{host}}/jobs
+Content-Type: application/json
+
+{
+  "type": "generate-report",
+  "payload": { "title": "Weekly report", "lines": ["12 jobs completed", "0 jobs failed"] }
+}
+
+### Check a job
+GET {{host}}/jobs/{{submit.response.body.$.id}}
