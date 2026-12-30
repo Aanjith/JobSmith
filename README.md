@@ -88,6 +88,9 @@ curl -i http://localhost:5171/jobs -H "Content-Type: application/json" \
 Follow the `Location` header to see the job's status. More requests are in
 [JobSmith.Api.http](src/JobSmith.Api/JobSmith.Api.http).
 
+There is also a [Postman collection](postman/JobSmith.postman_collection.json). Set its `baseUrl` variable to
+match how you run the API.
+
 ## Add a job type
 
 1. Create a handler in `JobSmith.Application/Handlers`:
